@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}账户充值 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-plus-circle me-2"></i>账户充值</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('transaction.list_transactions') }}">交易记录</a></li>
+            <li class="breadcrumb-item active">账户充值</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-wallet2 me-2"></i>充值信息
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction.recharge') }}">
+                    <div class="mb-4">
+                        <label class="form-label">选择卡片 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="card_id" required id="cardSelect">
+                            <option value="">-- 请选择卡片 --</option>
+                            {% for card in cards %}
+                            <option value="{{ card.id }}" data-balance="{{ card.balance }}" data-name="{{ card.user.name if card.user else '' }}">
+                                {{ card.card_number }} - {{ card.user.name if card.user else '未知' }} (余额: ¥{{ "%.2f"|format(card.balance) }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div id="cardInfo" class="card bg-light mb-4" style="display: none;">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="mb-1"><small class="text-muted">持卡人</small></p>
+                                    <p class="mb-0 fw-bold" id="cardHolder">-</p>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <p class="mb-1"><small class="text-muted">当前余额</small></p>
+                                    <p class="mb-0 fw-bold text-success" id="currentBalance">¥0.00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">充值金额（元） <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">¥</span>
+                            <input type="number" class="form-control" name="amount" placeholder="请输入充值金额" step="0.01" min="0.01" required id="amountInput">
+                        </div>
+                        <small class="text-muted">单次充值金额上限：10000元，卡内余额上限：10000元</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">预计充值后余额</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">¥</span>
+                            <input type="text" class="form-control" value="0.00" readonly id="expectedBalance">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">支付方式</label>
+                        <select class="form-select" name="payment_method">
+                            <option value="cash">现金</option>
+                            <option value="alipay">支付宝</option>
+                            <option value="wechat">微信支付</option>
+                            <option value="bank">银行卡</option>
+                            <option value="online">线上转账</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="description" rows="2" placeholder="可选：填写充值说明"></textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('transaction.list_transactions') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i>确认充值
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('cardSelect').addEventListener('change', function() {
+    var selectedOption = this.options[this.selectedIndex];
+    var cardInfo = document.getElementById('cardInfo');
+    
+    if (selectedOption.value) {
+        var balance = parseFloat(selectedOption.dataset.balance) || 0;
+        var name = selectedOption.dataset.name || '-';
+        
+        cardInfo.style.display = 'block';
+        document.getElementById('cardHolder').textContent = name;
+        document.getElementById('currentBalance').textContent = '¥' + balance.toFixed(2);
+        
+        updateExpectedBalance();
+    } else {
+        cardInfo.style.display = 'none';
+    }
+});
+
+document.getElementById('amountInput').addEventListener('input', updateExpectedBalance);
+
+function updateExpectedBalance() {
+    var select = document.getElementById('cardSelect');
+    var amountInput = document.getElementById('amountInput');
+    var expectedBalance = document.getElementById('expectedBalance');
+    
+    var selectedOption = select.options[select.selectedIndex];
+    if (selectedOption.value) {
+        var currentBalance = parseFloat(selectedOption.dataset.balance) || 0;
+        var amount = parseFloat(amountInput.value) || 0;
+        expectedBalance.value = (currentBalance + amount).toFixed(2);
+    } else {
+        expectedBalance.value = '0.00';
+    }
+}
+</script>
+{% endblock %}

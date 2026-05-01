@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 校园一卡通管理系统{% endblock %}
+
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-10">
+            <div class="card shadow-lg" style="border-radius: 16px;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold text-dark">用户注册</h3>
+                        <p class="text-muted">创建您的一卡通账户</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="username" placeholder="请输入用户名" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" placeholder="请输入真实姓名" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">密码 <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">确认密码 <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" name="confirm_password" placeholder="请再次输入密码" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">邮箱</label>
+                                <input type="email" class="form-control" name="email" placeholder="请输入邮箱">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">手机号</label>
+                                <input type="tel" class="form-control" name="phone" placeholder="请输入手机号">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">身份证号</label>
+                                <input type="text" class="form-control" name="id_card" placeholder="请输入身份证号">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">学号/工号</label>
+                                <input type="text" class="form-control" name="student_id" placeholder="请输入学号或工号">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">所属部门</label>
+                                <input type="text" class="form-control" name="department" placeholder="请输入所属部门">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">用户类型</label>
+                                <select class="form-select" name="user_type">
+                                    <option value="student">学生</option>
+                                    <option value="teacher">教职工</option>
+                                    <option value="staff">后勤人员</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg py-2">
+                                <i class="bi bi-person-plus-fill me-2"></i>注册账户
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4 pt-3 border-top text-center">
+                        <p class="text-muted mb-0">
+                            已有账户？<a href="{{ url_for('auth.login') }}" class="text-success fw-bold">立即登录</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

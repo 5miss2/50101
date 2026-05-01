@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 校园一卡通管理系统{% endblock %}
+
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="card shadow-lg" style="border-radius: 16px;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-credit-card-2-front-fill" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">校园一卡通管理系统</h3>
+                        <p class="text-muted">请登录您的账户</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-3">
+                            <label class="form-label">用户名</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-person-fill text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control" name="username" placeholder="请输入用户名" required autofocus>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">密码</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-lock-fill text-muted"></i>
+                                </span>
+                                <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">
+                                    记住我
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg py-2">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4 pt-3 border-top">
+                        <p class="text-center text-muted mb-0">
+                            还没有账户？<a href="{{ url_for('auth.register') }}" class="text-success fw-bold">立即注册</a>
+                        </p>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="card bg-light border-0">
+                            <div class="card-body py-2">
+                                <small class="text-muted">
+                                    <strong>测试账户：</strong><br>
+                                    管理员：admin / admin123
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

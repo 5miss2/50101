@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}消费限额 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-sliders me-2"></i>消费限额设置</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">消费限额设置</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        {% if cards|length > 1 %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-credit-card me-2"></i>选择卡片
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for card in cards %}
+                    <div class="col-md-4 mb-2">
+                        <a href="{{ url_for('transaction.consume_limits', card_id=card.id) }}" 
+                           class="btn {% if current_card and current_card.id == card.id %}btn-success{% else %}btn-outline-success{% endif %} w-100">
+                            {{ card.card_number[-4:] }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle me-2"></i>限额说明
+            </div>
+            <div class="card-body">
+                <p class="mb-0">消费限额用于保护您的账户安全。当消费金额或次数超过设定的阈值时，系统会要求额外的验证或拒绝交易。</p>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-sliders me-2"></i>限额设置
+                {% if current_card %}
+                <span class="badge bg-success ms-2">{{ current_card.card_number }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction.consume_limits', card_id=current_card.id if current_card else None) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">单笔消费限额（元）</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">¥</span>
+                                <input type="number" class="form-control" name="single_limit" value="{{ limit.single_limit if limit else 200 }}" step="0.01" min="0.01">
+                            </div>
+                            <small class="text-muted">单笔消费最大金额，超过此金额需要密码验证</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">每日消费限额（元）</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">¥</span>
+                                <input type="number" class="form-control" name="daily_limit" value="{{ limit.daily_limit if limit else 500 }}" step="0.01" min="0.01">
+                            </div>
+                            <small class="text-muted">每日累计消费最大金额</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">每日消费次数限制</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" name="daily_count_limit" value="{{ limit.daily_count_limit if limit else 20 }}" min="1">
+                                <span class="input-group-text bg-light">次</span>
+                            </div>
+                            <small class="text-muted">每日最大消费次数</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">密码验证金额阈值（元）</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">¥</span>
+                                <input type="number" class="form-control" name="pin_required_amount" value="{{ limit.pin_required_amount if limit else 50 }}" step="0.01" min="0.01">
+                            </div>
+                            <small class="text-muted">超过此金额的消费需要输入交易密码</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">允许消费开始时间</label>
+                            <input type="time" class="form-control" name="start_time" value="{{ limit.start_time.strftime('%H:%M') if limit and limit.start_time else '00:00' }}">
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">允许消费结束时间</label>
+                            <input type="time" class="form-control" name="end_time" value="{{ limit.end_time.strftime('%H:%M') if limit and limit.end_time else '23:59' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-shield-check me-2"></i>安全选项
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="require_pin" name="require_pin" 
+                                       {% if limit and limit.require_pin %}checked{% endif %}>
+                                <label class="form-check-label" for="require_pin">
+                                    <strong>启用交易密码验证</strong>
+                                    <p class="text-muted mb-0">消费超过阈值时需要输入交易密码</p>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="require_second_confirm" name="require_second_confirm"
+                                       {% if limit and limit.require_second_confirm %}checked{% endif %}>
+                                <label class="form-check-label" for="require_second_confirm">
+                                    <strong>启用二次确认</strong>
+                                    <p class="text-muted mb-0">大额消费时需要短信验证码二次确认</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-lg me-2"></i>保存设置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

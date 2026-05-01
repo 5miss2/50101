@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校园一卡通管理系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #198754;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #198754 0%, #157347 100%);
+            color: white;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .sidebar-brand h4 {
+            margin: 0;
+            font-weight: bold;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: rgba(255,255,255,0.15);
+            color: white;
+        }
+        
+        .sidebar-menu li a i {
+            width: 24px;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .sidebar-menu .submenu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background-color: rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .sidebar-menu .submenu.show {
+            display: block;
+        }
+        
+        .sidebar-menu .submenu li a {
+            padding-left: 54px;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+        
+        .top-navbar {
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .user-dropdown .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #495057;
+        }
+        
+        .user-dropdown .dropdown-toggle::after {
+            margin-left: 8px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #198754;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+        
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-header h1 {
+            font-size: 1.75rem;
+            margin: 0;
+            color: #333;
+        }
+        
+        .page-header .breadcrumb {
+            margin: 0.5rem 0 0 0;
+            padding: 0;
+            background: none;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 1.25rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #157347 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card.blue {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        }
+        
+        .stat-card.orange {
+            background: linear-gradient(135deg, #fd7e14 0%, #d63384 100%);
+        }
+        
+        .stat-card.purple {
+            background: linear-gradient(135deg, #6f42c1 0%, #59359a 100%);
+        }
+        
+        .stat-card .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .table {
+            margin: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+        }
+        
+        .table td, .table th {
+            vertical-align: middle;
+            padding: 0.75rem 1rem;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 0.4em 0.7em;
+            font-weight: 500;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 2.5rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+        
+        .pagination {
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 8px;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.25);
+            border-color: #198754;
+        }
+        
+        .btn-primary {
+            background-color: #198754;
+            border-color: #198754;
+        }
+        
+        .btn-primary:hover {
+            background-color: #157347;
+            border-color: #157347;
+        }
+        
+        .btn-outline-primary {
+            border-color: #198754;
+            color: #198754;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #198754;
+            border-color: #198754;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+        
+        .dropdown-item {
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+        }
+        
+        .filter-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #dee2e6;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 0.3rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #198754;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #198754;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h4><i class="bi bi-credit-card-2-front-fill"></i> 校园一卡通</h4>
+            <small class="text-white-50">管理系统</small>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> 仪表盘
+            </a></li>
+            
+            {% if current_user.has_role('admin') %}
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-people-fill"></i> 用户管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('main.users') }}">用户列表</a></li>
+                    <li><a href="{{ url_for('auth.register') }}">添加用户</a></li>
+                </ul>
+            </li>
+            {% endif %}
+            
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-credit-card-fill"></i> 卡片管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('card.list_cards') }}">卡片列表</a></li>
+                    {% if current_user.has_role('admin') %}
+                    <li><a href="{{ url_for('card.create') }}">开卡发卡</a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-cash-coin"></i> 交易管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('transaction.list_transactions') }}">交易记录</a></li>
+                    {% if not current_user.has_role('admin') and not current_user.has_role('merchant') %}
+                    <li><a href="{{ url_for('transaction.self_recharge') }}">自助充值</a></li>
+                    <li><a href="{{ url_for('transaction.recharge_orders') }}">充值订单</a></li>
+                    {% endif %}
+                    {% if current_user.has_role('admin') %}
+                    <li><a href="{{ url_for('transaction.recharge') }}">管理员充值</a></li>
+                    {% endif %}
+                    {% if current_user.has_role('admin') or current_user.has_role('merchant') %}
+                    <li><a href="{{ url_for('transaction.consume') }}">消费收款</a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            
+            {% if not current_user.has_role('admin') and not current_user.has_role('merchant') %}
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-shield-lock"></i> 安全设置
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('transaction.set_pin') }}">交易密码</a></li>
+                    <li><a href="{{ url_for('transaction.consume_limits') }}">消费限额</a></li>
+                </ul>
+            </li>
+            {% endif %}
+            
+            {% if current_user.has_role('admin') %}
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-door-open-fill"></i> 门禁管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('access.doors') }}">门控设备</a></li>
+                    <li><a href="{{ url_for('access.authorizations') }}">门禁授权</a></li>
+                    <li><a href="{{ url_for('access.authorize') }}">新增授权</a></li>
+                    <li><a href="{{ url_for('access.access_logs') }}">门禁记录</a></li>
+                </ul>
+            </li>
+            
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-shop"></i> 商户管理
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('merchant.list_merchants') }}">商户列表</a></li>
+                    <li><a href="{{ url_for('merchant.create') }}">添加商户</a></li>
+                    <li><a href="{{ url_for('merchant.settlements') }}">结算管理</a></li>
+                </ul>
+            </li>
+            
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-bar-chart-fill"></i> 统计分析
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('stats.dashboard') }}">统计概览</a></li>
+                    <li><a href="{{ url_for('stats.transaction_stats') }}">交易统计</a></li>
+                    <li><a href="{{ url_for('stats.user_stats') }}">用户统计</a></li>
+                    <li><a href="{{ url_for('stats.access_stats') }}">门禁统计</a></li>
+                </ul>
+            </li>
+            
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-exclamation-triangle-fill"></i> 监控中心
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('monitor.dashboard') }}">监控概览</a></li>
+                    <li><a href="{{ url_for('monitor.abnormal_list') }}">异常交易</a></li>
+                    <li><a href="{{ url_for('monitor.realtime_alerts') }}">实时告警</a></li>
+                    <li><a href="{{ url_for('main.system_logs') }}">系统日志</a></li>
+                </ul>
+            </li>
+            {% endif %}
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <nav class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-secondary me-3 d-lg-none" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="d-none d-md-block">
+                    <span class="text-muted">
+                        <i class="bi bi-calendar-check"></i> 
+                        {{ current_time().strftime('%Y年%m月%d日 %H:%M') }}
+                    </span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                {% if current_user.has_role('admin') %}
+                <div class="dropdown me-3">
+                    <a href="{{ url_for('monitor.abnormal_list') }}" class="text-muted position-relative">
+                        <i class="bi bi-bell-fill" style="font-size: 1.2rem;"></i>
+                        {% set pending_count = pending_abnormal_count() %}
+                        {% if pending_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                            {{ pending_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+                {% endif %}
+                
+                <div class="dropdown user-dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
+                        <div class="user-avatar">
+                            {{ current_user.name[:1] if current_user.name else 'U' }}
+                        </div>
+                        <span class="d-none d-md-inline">{{ current_user.name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">{{ current_user.name }}</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">
+                            <i class="bi bi-person me-2"></i>个人资料
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}">
+                            <i class="bi bi-key me-2"></i>修改密码
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-right me-2"></i>退出登录
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="content-wrapper">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'info' if category == 'info' else 'warning' }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    {% else %}
+    <div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #198754 0%, #157347 100%);">
+        {% block auth_content %}{% endblock %}
+    </div>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.menu-toggle').forEach(function(toggle) {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                var submenu = this.nextElementSibling;
+                submenu.classList.toggle('show');
+            });
+        });
+        
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+        
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+        
+        function formatCurrency(amount) {
+            return '¥' + parseFloat(amount).toFixed(2);
+        }
+        
+        function formatDateTime(dateStr) {
+            var date = new Date(dateStr);
+            return date.toLocaleString('zh-CN');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

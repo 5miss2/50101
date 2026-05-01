@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}交易密码 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-shield-lock me-2"></i>交易密码</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">交易密码</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle me-2"></i>安全提示
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <p class="mb-0"><strong>交易密码（PIN）</strong>用于保护您的卡片消费安全。当消费金额超过设定阈值时，系统会要求输入交易密码进行验证。建议您设置一个安全的6位数字密码。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-key me-2"></i>设置交易密码
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction.set_pin') }}">
+                    <div class="mb-4">
+                        <label class="form-label">选择卡片</label>
+                        <select class="form-select" name="card_id" required>
+                            {% for card in cards %}
+                            <option value="{{ card.id }}">
+                                {{ card.card_number }} - 
+                                {% if card.pin_hash %}
+                                <span class="text-success">已设置密码</span>
+                                {% else %}
+                                <span class="text-warning">未设置密码</span>
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    {% for card in cards %}
+                    {% if card.pin_hash %}
+                    <div class="mb-4" id="currentPinSection">
+                        <label class="form-label">当前密码</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-lock-fill text-muted"></i>
+                            </span>
+                            <input type="password" class="form-control" name="current_pin" placeholder="请输入当前交易密码" maxlength="6">
+                        </div>
+                        <small class="text-muted">修改密码时需要输入当前密码</small>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label">新密码 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-key-fill text-muted"></i>
+                            </span>
+                            <input type="password" class="form-control" name="new_pin" placeholder="请输入6位数字新密码" maxlength="6" required>
+                        </div>
+                        <small class="text-muted">密码为6位数字</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">确认新密码 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-check2-circle text-muted"></i>
+                            </span>
+                            <input type="password" class="form-control" name="confirm_pin" placeholder="请再次输入新密码" maxlength="6" required>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>注意：</strong>请妥善保管您的交易密码，如忘记密码请联系管理员重置。
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-lg me-2"></i>确认设置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

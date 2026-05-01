@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}补办卡片 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-arrow-repeat me-2"></i>补办卡片</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('card.list_cards') }}">卡片管理</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('card.detail', card_id=card.id) }}">卡片详情</a></li>
+            <li class="breadcrumb-item active">补办卡片</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>补办确认
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <strong>注意：补办卡片后，原卡片将被标记为"已补办"状态，原卡片的余额将自动转移到新卡片。
+                </div>
+                
+                <div class="card bg-light mb-4">
+                    <div class="card-header">
+                        <i class="bi bi-credit-card me-2"></i>原卡片信息
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">卡号</span>
+                                <span class="fw-bold">{{ card.card_number }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">持卡人</span>
+                                <span>{{ card.user.name if card.user else '-' }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">当前余额</span>
+                                <span class="fw-bold text-success">¥{{ "%.2f"|format(card.balance) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">卡片状态</span>
+                                <span>
+                                    {% if card.is_lost %}
+                                        <span class="badge bg-danger">已挂失</span>
+                                    {% elif card.status == 'active' %}
+                                        <span class="badge bg-success">正常</span>
+                                    {% elif card.status == 'frozen' %}
+                                        <span class="badge bg-warning">已冻结</span>
+                                    {% else %}
+                                        {{ card.status }}
+                                    {% endif %}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card bg-success bg-opacity-10 mb-4">
+                    <div class="card-header bg-success text-white">
+                        <i class="bi bi-arrow-right me-2"></i>补办后
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">新卡号</span>
+                                <span class="fw-bold text-primary">系统自动生成</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">转移余额</span>
+                                <span class="fw-bold text-success">¥{{ "%.2f"|format(card.balance) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">门禁授权</span>
+                                <span class="text-info">自动转移到新卡</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <form method="POST" action="{{ url_for('card.reissue', card_id=card.id) }}">
+                    <div class="mb-4">
+                        <label class="form-label">新卡物理ID（可选）</label>
+                        <input type="text" class="form-control" name="new_physical_id" placeholder="输入新实体卡片的物理ID（可选）">
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('card.detail', card_id=card.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-warning" onclick="return confirm('确认补办此卡片吗？原卡片将被标记为已补办。')">
+                            <i class="bi bi-check-lg me-1"></i>确认补办
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

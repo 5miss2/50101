@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}交易记录 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-receipt me-2"></i>交易记录</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">交易记录</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="filter-card">
+    <form method="GET" action="{{ url_for('transaction.list_transactions') }}">
+        <div class="row align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">搜索</label>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="form-control" name="search" placeholder="交易号、卡号、姓名" value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">交易类型</label>
+                <select class="form-select" name="type">
+                    <option value="">全部类型</option>
+                    <option value="recharge" {% if trans_type == 'recharge' %}selected{% endif %}>充值</option>
+                    <option value="consume" {% if trans_type == 'consume' %}selected{% endif %}>消费</option>
+                    <option value="refund" {% if trans_type == 'refund' %}selected{% endif %}>退款</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">开始日期</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">结束日期</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3 text-end">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-search me-1"></i>查询
+                </button>
+                {% if current_user.has_role('admin') %}
+                <a href="{{ url_for('transaction.recharge') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>充值
+                </a>
+                {% endif %}
+                {% if current_user.has_role('admin') or current_user.has_role('merchant') %}
+                <a href="{{ url_for('transaction.consume') }}" class="btn btn-info text-white">
+                    <i class="bi bi-credit-card me-1"></i>消费
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-list-ul me-2"></i>交易列表
+        <span class="badge bg-success ms-2">{{ transactions.total }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if transactions.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>交易号</th>
+                        <th>卡号</th>
+                        <th>持卡人</th>
+                        {% if current_user.has_role('admin') %}
+                        <th>商户</th>
+                        {% endif %}
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>交易后余额</th>
+                        <th>时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in transactions.items %}
+                    <tr>
+                        <td><small class="text-muted font-monospace">{{ trans.transaction_id }}</small></td>
+                        <td>{{ trans.card.card_number if trans.card else '-' }}</td>
+                        <td>{{ trans.user.name if trans.user else '-' }}</td>
+                        {% if current_user.has_role('admin') %}
+                        <td>{{ trans.merchant.name if trans.merchant else '-' }}</td>
+                        {% endif %}
+                        <td>
+                            {% if trans.type == 'recharge' %}
+                                <span class="badge bg-success">充值</span>
+                            {% elif trans.type == 'consume' %}
+                                <span class="badge bg-primary">消费</span>
+                            {% elif trans.type == 'refund' %}
+                                <span class="badge bg-warning">退款</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ trans.type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if trans.type == 'consume' %}
+                                <span class="text-danger fw-bold">-¥{{ "%.2f"|format(trans.amount) }}</span>
+                            {% else %}
+                                <span class="text-success fw-bold">+¥{{ "%.2f"|format(trans.amount) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>¥{{ "%.2f"|format(trans.balance_after) }}</td>
+                        <td><small class="text-muted">{{ trans.created_at.strftime('%Y-%m-%d %H:%M') }}</small></td>
+                        <td>
+                            {% if trans.status == 'completed' %}
+                                <span class="badge bg-success">完成</span>
+                            {% elif trans.status == 'refunded' %}
+                                <span class="badge bg-warning">已退款</span>
+                            {% elif trans.status == 'failed' %}
+                                <span class="badge bg-danger">失败</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ trans.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('transaction.detail', trans_id=trans.id) }}" class="btn btn-outline-primary" title="查看详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.has_role('admin') and trans.type == 'consume' and trans.status == 'completed' %}
+                                <form action="{{ url_for('transaction.refund', trans_id=trans.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('确认对该交易进行退款吗？')">
+                                    <button type="submit" class="btn btn-outline-warning" title="退款">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if transactions.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not transactions.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaction.list_transactions', page=transactions.prev_num, search=search, type=trans_type, start_date=start_date, end_date=end_date) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% for page_num in transactions.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=3) %}
+                    {% if page_num %}
+                        {% if page_num == transactions.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('transaction.list_transactions', page=page_num, search=search, type=trans_type, start_date=start_date, end_date=end_date) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not transactions.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaction.list_transactions', page=transactions.next_num, search=search, type=trans_type, start_date=start_date, end_date=end_date) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <h5>暂无交易记录</h5>
+            <p class="text-muted">没有找到符合条件的交易记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
