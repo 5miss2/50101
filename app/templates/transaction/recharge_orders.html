@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}充值订单 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clock-history me-2"></i>充值订单</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">充值订单</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="filter-card">
+    <form method="GET" action="{{ url_for('transaction.recharge_orders') }}">
+        <div class="row align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">订单状态</label>
+                <select class="form-select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待支付</option>
+                    <option value="success" {% if status == 'success' %}selected{% endif %}>支付成功</option>
+                    <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>已取消</option>
+                    <option value="failed" {% if status == 'failed' %}selected{% endif %}>支付失败</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-search me-1"></i>查询
+                </button>
+            </div>
+            <div class="col-md-6 text-end">
+                <a href="{{ url_for('transaction.self_recharge') }}" class="btn btn-success">
+                    <i class="bi bi-plus-circle me-1"></i>去充值
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-list-ul me-2"></i>订单列表
+        <span class="badge bg-success ms-2">{{ orders.total }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if orders.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>卡号</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>支付时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders.items %}
+                    <tr>
+                        <td><small class="font-monospace">{{ order.order_no }}</small></td>
+                        <td>{{ order.card.card_number if order.card else '-' }}</td>
+                        <td class="fw-bold text-success">¥{{ "%.2f"|format(order.amount) }}</td>
+                        <td>{{ order.payment_method }}</td>
+                        <td>
+                            {% if order.status == 'pending' %}
+                            <span class="badge bg-warning">待支付</span>
+                            {% elif order.status == 'success' %}
+                            <span class="badge bg-success">支付成功</span>
+                            {% elif order.status == 'cancelled' %}
+                            <span class="badge bg-secondary">已取消</span>
+                            {% elif order.status == 'failed' %}
+                            <span class="badge bg-danger">支付失败</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</small></td>
+                        <td><small class="text-muted">{{ order.payment_time.strftime('%Y-%m-%d %H:%M') if order.payment_time else '-' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if orders.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not orders.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaction.recharge_orders', page=orders.prev_num, status=status) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% for page_num in orders.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=3) %}
+                    {% if page_num %}
+                        {% if page_num == orders.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('transaction.recharge_orders', page=page_num, status=status) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not orders.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaction.recharge_orders', page=orders.next_num, status=status) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <h5>暂无充值订单</h5>
+            <p class="text-muted">您还没有充值订单记录</p>
+            <a href="{{ url_for('transaction.self_recharge') }}" class="btn btn-success mt-3">
+                <i class="bi bi-plus-circle me-1"></i>去充值
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

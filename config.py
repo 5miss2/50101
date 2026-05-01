@@ -22,6 +22,26 @@ class Config:
     ABNORMAL_TRANSACTION_THRESHOLD = 500.0
     ABNORMAL_TRANSACTION_COUNT = 3
     ABNORMAL_TRANSACTION_INTERVAL = 300
+    
+    RECHARGE_MIN_AMOUNT = 1.0
+    RECHARGE_MAX_AMOUNT = 5000.0
+    RECHARGE_DAILY_LIMIT = 10000.0
+    
+    DEFAULT_DAILY_LIMIT = 500.0
+    DEFAULT_SINGLE_LIMIT = 200.0
+    DEFAULT_DAILY_COUNT_LIMIT = 20
+    PIN_REQUIRED_AMOUNT = 50.0
+    
+    CONFIRM_CODE_EXPIRE_MINUTES = 5
+    PIN_LENGTH = 6
+    
+    PAYMENT_METHODS = {
+        'alipay': '支付宝',
+        'wechat': '微信支付',
+        'bank': '银行卡',
+        'cash': '现金',
+        'online': '在线支付'
+    }
 
 class DevelopmentConfig(Config):
     DEBUG = True

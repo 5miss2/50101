@@ -423,14 +423,31 @@
                 </a>
                 <ul class="submenu">
                     <li><a href="{{ url_for('transaction.list_transactions') }}">交易记录</a></li>
+                    {% if not current_user.has_role('admin') and not current_user.has_role('merchant') %}
+                    <li><a href="{{ url_for('transaction.self_recharge') }}">自助充值</a></li>
+                    <li><a href="{{ url_for('transaction.recharge_orders') }}">充值订单</a></li>
+                    {% endif %}
                     {% if current_user.has_role('admin') %}
-                    <li><a href="{{ url_for('transaction.recharge') }}">充值</a></li>
+                    <li><a href="{{ url_for('transaction.recharge') }}">管理员充值</a></li>
                     {% endif %}
                     {% if current_user.has_role('admin') or current_user.has_role('merchant') %}
-                    <li><a href="{{ url_for('transaction.consume') }}">消费</a></li>
+                    <li><a href="{{ url_for('transaction.consume') }}">消费收款</a></li>
                     {% endif %}
                 </ul>
             </li>
+            
+            {% if not current_user.has_role('admin') and not current_user.has_role('merchant') %}
+            <li class="menu-section">
+                <a href="#" class="menu-toggle">
+                    <i class="bi bi-shield-lock"></i> 安全设置
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('transaction.set_pin') }}">交易密码</a></li>
+                    <li><a href="{{ url_for('transaction.consume_limits') }}">消费限额</a></li>
+                </ul>
+            </li>
+            {% endif %}
             
             {% if current_user.has_role('admin') %}
             <li class="menu-section">

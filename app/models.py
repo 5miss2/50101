@@ -251,3 +251,77 @@ class SystemLog(db.Model):
     
     def __repr__(self):
         return f'<SystemLog {self.id}>'
+
+class RechargeOrder(db.Model):
+    __tablename__ = 'recharge_order'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    order_no = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    card_id = db.Column(db.Integer, db.ForeignKey('card.id'), nullable=False, index=True)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    payment_method = db.Column(db.String(20), default='online')
+    status = db.Column(db.String(20), default='pending')
+    payment_time = db.Column(db.DateTime)
+    transaction_id = db.Column(db.Integer, db.ForeignKey('transaction.id'))
+    payment_platform = db.Column(db.String(50))
+    platform_order_no = db.Column(db.String(100))
+    payer_info = db.Column(db.Text)
+    fail_reason = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    user = db.relationship('User', backref='recharge_orders')
+    card = db.relationship('Card', backref='recharge_orders')
+    transaction = db.relationship('Transaction', backref='recharge_order', uselist=False)
+    
+    def __repr__(self):
+        return f'<RechargeOrder {self.order_no}>'
+
+class ConsumeLimit(db.Model):
+    __tablename__ = 'consume_limit'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    card_id = db.Column(db.Integer, db.ForeignKey('card.id'), nullable=False, index=True)
+    
+    daily_limit = db.Column(db.Numeric(10, 2), default=500.00)
+    single_limit = db.Column(db.Numeric(10, 2), default=200.00)
+    daily_count_limit = db.Column(db.Integer, default=20)
+    
+    pin_required_amount = db.Column(db.Numeric(10, 2), default=50.00)
+    require_pin = db.Column(db.Boolean, default=True)
+    require_second_confirm = db.Column(db.Boolean, default=False)
+    
+    start_time = db.Column(db.Time, default='00:00:00')
+    end_time = db.Column(db.Time, default='23:59:59')
+    
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    __table_args__ = (db.UniqueConstraint('card_id', name='_card_limit_uc'),)
+    
+    user = db.relationship('User', backref='consume_limits')
+    card = db.relationship('Card', backref='consume_limit', uselist=False)
+    
+    def __repr__(self):
+        return f'<ConsumeLimit card:{self.card_id}>'
+
+class TransactionConfirm(db.Model):
+    __tablename__ = 'transaction_confirm'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    transaction_id = db.Column(db.Integer, db.ForeignKey('transaction.id'), nullable=False, index=True)
+    confirm_code = db.Column(db.String(6), nullable=False)
+    expire_time = db.Column(db.DateTime, nullable=False)
+    is_confirmed = db.Column(db.Boolean, default=False)
+    confirmed_at = db.Column(db.DateTime)
+    send_method = db.Column(db.String(20), default='sms')
+    send_to = db.Column(db.String(50))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    transaction = db.relationship('Transaction', backref='confirm_record', uselist=False)
+    
+    def __repr__(self):
+        return f'<TransactionConfirm {self.transaction_id}>'

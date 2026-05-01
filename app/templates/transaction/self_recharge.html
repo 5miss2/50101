@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}自助充值 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-wallet2 me-2"></i>自助充值</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">自助充值</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-credit-card-2-front-fill me-2"></i>充值信息
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction.self_recharge') }}">
+                    <div class="mb-4">
+                        <label class="form-label">选择充值卡片 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="card_id" required id="cardSelect">
+                            <option value="">-- 请选择卡片 --</option>
+                            {% for card in cards %}
+                            <option value="{{ card.id }}" data-balance="{{ card.balance }}">
+                                {{ card.card_number }} - 余额: ¥{{ "%.2f"|format(card.balance) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="card bg-light mb-4" id="cardInfo" style="display: none;">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <p class="mb-1"><small class="text-muted">当前余额</small></p>
+                                    <h3 class="mb-0 text-success fw-bold" id="currentBalance">¥0.00</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">充值金额（元） <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">¥</span>
+                            <input type="number" class="form-control" name="amount" id="amountInput" placeholder="请输入充值金额" step="0.01" min="1" max="5000" required>
+                        </div>
+                        <small class="text-muted">单笔最低1元，最高5000元，卡内余额上限10000元</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">快捷金额</label>
+                        <div class="row g-2">
+                            {% for amt in quick_amounts %}
+                            <div class="col-3">
+                                <button type="button" class="btn btn-outline-success w-100 quick-amount" data-amount="{{ amt }}">
+                                    ¥{{ amt }}
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">预计充值后余额</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">¥</span>
+                            <input type="text" class="form-control" id="expectedBalance" value="0.00" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">支付方式</label>
+                        <div class="row g-3">
+                            {% for key, name in payment_methods.items() %}
+                            <div class="col-6">
+                                <div class="form-check card p-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="pay_{{ key }}" value="{{ key }}" {% if key == 'alipay' %}checked{% endif %}>
+                                    <label class="form-check-label w-100" for="pay_{{ key }}">
+                                        <div class="d-flex align-items-center">
+                                            {% if key == 'alipay' %}
+                                            <i class="bi bi-paypal text-primary me-2" style="font-size: 1.5rem;"></i>
+                                            {% elif key == 'wechat' %}
+                                            <i class="bi bi-chat-dots text-success me-2" style="font-size: 1.5rem;"></i>
+                                            {% elif key == 'bank' %}
+                                            <i class="bi bi-bank text-secondary me-2" style="font-size: 1.5rem;"></i>
+                                            {% else %}
+                                            <i class="bi bi-credit-card text-info me-2" style="font-size: 1.5rem;"></i>
+                                            {% endif %}
+                                            <span>{{ name }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>提示：</strong>当前为测试环境，点击确认充值即可模拟支付成功。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle-fill me-2"></i>确认充值
+                        </button>
+                        <a href="{{ url_for('transaction.recharge_orders') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-clock-history me-2"></i>查看充值订单
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('cardSelect').addEventListener('change', function() {
+    var selectedOption = this.options[this.selectedIndex];
+    var cardInfo = document.getElementById('cardInfo');
+    
+    if (selectedOption.value) {
+        var balance = parseFloat(selectedOption.dataset.balance) || 0;
+        cardInfo.style.display = 'block';
+        document.getElementById('currentBalance').textContent = '¥' + balance.toFixed(2);
+        updateExpectedBalance();
+    } else {
+        cardInfo.style.display = 'none';
+    }
+});
+
+document.getElementById('amountInput').addEventListener('input', updateExpectedBalance);
+
+document.querySelectorAll('.quick-amount').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.getElementById('amountInput').value = this.dataset.amount;
+        updateExpectedBalance();
+    });
+});
+
+function updateExpectedBalance() {
+    var select = document.getElementById('cardSelect');
+    var amountInput = document.getElementById('amountInput');
+    var expectedBalance = document.getElementById('expectedBalance');
+    
+    var selectedOption = select.options[select.selectedIndex];
+    if (selectedOption.value) {
+        var currentBalance = parseFloat(selectedOption.dataset.balance) || 0;
+        var amount = parseFloat(amountInput.value) || 0;
+        expectedBalance.value = (currentBalance + amount).toFixed(2);
+    } else {
+        expectedBalance.value = '0.00';
+    }
+}
+</script>
+{% endblock %}
