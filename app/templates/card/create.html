@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}开卡发卡 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-credit-card-2-front me-2"></i>开卡发卡</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('card.list_cards') }}">卡片管理</a></li>
+            <li class="breadcrumb-item active">开卡发卡</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pencil-square me-2"></i>填写开卡信息
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('card.create') }}">
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <label class="form-label">选择持卡人 <span class="text-danger">*</span></label>
+                            <select class="form-select" name="user_id" required id="userSelect">
+                                <option value="">-- 请选择用户 --</option>
+                                {% for user in users %}
+                                <option value="{{ user.id }}">
+                                    {{ user.name }} ({{ user.username }}) - {{ user.student_id or user.department or '无' }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">如果用户不存在，请先<a href="{{ url_for('auth.register') }}">注册用户</a></small>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-header bg-success text-white">
+                            <i class="bi bi-card-heading me-2"></i>卡片信息
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">卡片类型</label>
+                                    <select class="form-select" name="card_type">
+                                        <option value="student">学生卡</option>
+                                        <option value="teacher">教师卡</option>
+                                        <option value="staff">员工卡</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">物理卡号（可选）</label>
+                                    <input type="text" class="form-control" name="card_physical_id" placeholder="输入实体卡片的物理ID">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">初始充值金额（元）</label>
+                                    <input type="number" class="form-control" name="initial_balance" value="0" min="0" step="0.01">
+                                    <small class="text-muted">首次开卡可预存金额</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>提示：</strong>卡号将由系统自动生成，卡片状态默认为"正常"。
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('card.list_cards') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i>确认开卡
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('userSelect').addEventListener('change', function() {
+    var selectedText = this.options[this.selectedIndex].text;
+    console.log('Selected user:', selectedText);
+});
+</script>
+{% endblock %}

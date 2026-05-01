@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}消费收款 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-credit-card me-2"></i>消费收款</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item active">消费收款</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-cash-coin me-2"></i>消费收款
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction.consume') }}">
+                    <div class="mb-4">
+                        <label class="form-label">卡号 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-credit-card-2-front text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control" name="card_number" placeholder="请输入卡号或刷卡" required autofocus>
+                        </div>
+                        <small class="text-muted">输入一卡通卡号进行消费扣款</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">消费金额（元） <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">¥</span>
+                            <input type="number" class="form-control" name="amount" placeholder="请输入消费金额" step="0.01" min="0.01" max="5000" required>
+                        </div>
+                        <small class="text-muted">单笔消费上限：5000元</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">交易密码 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-lock text-muted"></i>
+                            </span>
+                            <input type="password" class="form-control" name="pin" placeholder="请输入交易密码（如未设置可留空）">
+                        </div>
+                        <small class="text-muted">如未设置交易密码，可直接留空</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">消费说明</label>
+                        <input type="text" class="form-control" name="description" placeholder="如：午餐、超市购物等">
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>提示：</strong>请确认持卡人身份后再进行扣款操作。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle-fill me-2"></i>确认扣款
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-lightbulb me-2"></i>快捷金额
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-3">
+                        <button class="btn btn-outline-secondary w-100 quick-amount" data-amount="5">¥5</button>
+                    </div>
+                    <div class="col-3">
+                        <button class="btn btn-outline-secondary w-100 quick-amount" data-amount="10">¥10</button>
+                    </div>
+                    <div class="col-3">
+                        <button class="btn btn-outline-secondary w-100 quick-amount" data-amount="20">¥20</button>
+                    </div>
+                    <div class="col-3">
+                        <button class="btn btn-outline-secondary w-100 quick-amount" data-amount="50">¥50</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.quick-amount').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.querySelector('input[name="amount"]').value = this.dataset.amount;
+    });
+});
+</script>
+{% endblock %}
