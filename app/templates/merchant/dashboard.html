@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 商户端{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-shop me-2"></i>商户中心</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active">首页</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label">今日交易笔数</p>
+                    <h2 class="stat-value">{{ stats.today_transactions }}</h2>
+                    <p class="text-white-50 mb-0">
+                        <i class="bi bi-receipt me-1"></i>
+                        笔交易
+                    </p>
+                </div>
+                <i class="bi bi-cart-fill stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card blue">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label">今日交易额</p>
+                    <h2 class="stat-value">¥{{ "%.2f"|format(stats.today_amount) }}</h2>
+                    <p class="text-white-50 mb-0">
+                        <i class="bi bi-cash-stack me-1"></i>
+                        人民币
+                    </p>
+                </div>
+                <i class="bi bi-currency-yen stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('transaction.consume') }}" class="card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <i class="bi bi-credit-card text-success" style="font-size: 2.5rem;"></i>
+                                <h5 class="mt-2 mb-0">消费收款</h5>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('transaction.list_transactions') }}" class="card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <i class="bi bi-clock-history text-primary" style="font-size: 2.5rem;"></i>
+                                <h5 class="mt-2 mb-0">交易记录</h5>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('merchant.settlements') }}" class="card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <i class="bi bi-file-earmark-text text-info" style="font-size: 2.5rem;"></i>
+                                <h5 class="mt-2 mb-0">结算记录</h5>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('auth.profile') }}" class="card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <i class="bi bi-person-gear text-secondary" style="font-size: 2.5rem;"></i>
+                                <h5 class="mt-2 mb-0">账户设置</h5>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-info-circle me-2"></i>使用提示</span>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-lightbulb-fill me-2"></i>
+                    <strong>操作指南</strong>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        点击"消费收款"进行刷卡消费操作
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        在"交易记录"中查看所有交易明细
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        定期查看"结算记录"了解结算情况
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        如有问题请联系系统管理员
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

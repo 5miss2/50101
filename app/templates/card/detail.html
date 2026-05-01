@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}卡片详情 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-credit-card me-2"></i>卡片详情</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('card.list_cards') }}">卡片管理</a></li>
+            <li class="breadcrumb-item active">卡片详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header {% if card.is_lost or card.status != 'active' %}bg-danger{% else %}bg-success{% endif %} text-white">
+                <i class="bi bi-credit-card-fill me-2"></i>卡片状态
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold {% if card.is_lost or card.status != 'active' %}text-danger{% else %}text-success{% endif %}">
+                        ¥{{ "%.2f"|format(card.balance) }}
+                    </h3>
+                    <p class="text-muted mb-0">当前余额</p>
+                </div>
+                
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">卡号</span>
+                        <span class="fw-bold">{{ card.card_number }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">物理ID</span>
+                        <span>{{ card.card_physical_id or '-' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">类型</span>
+                        <span>
+                            {% if card.card_type == 'student' %}学生卡
+                            {% elif card.card_type == 'teacher' %}教师卡
+                            {% elif card.card_type == 'staff' %}员工卡
+                            {% else %}{{ card.card_type }}
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">状态</span>
+                        <span>
+                            {% if card.is_lost %}
+                                <span class="badge bg-danger">已挂失</span>
+                            {% elif card.status == 'active' %}
+                                <span class="badge bg-success">正常</span>
+                            {% elif card.status == 'frozen' %}
+                                <span class="badge bg-warning">已冻结</span>
+                            {% elif card.status == 'reissued' %}
+                                <span class="badge bg-secondary">已补办</span>
+                            {% else %}
+                                {{ card.status }}
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">发卡日期</span>
+                        <span>{{ card.issue_date.strftime('%Y-%m-%d') if card.issue_date else '-' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">最后使用</span>
+                        <span>{{ card.last_used.strftime('%Y-%m-%d %H:%M') if card.last_used else '-' }}</span>
+                    </li>
+                    {% if card.is_lost %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">挂失时间</span>
+                        <span class="text-danger">{{ card.lost_date.strftime('%Y-%m-%d %H:%M') if card.lost_date else '-' }}</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% if current_user.has_role('admin') %}
+            <div class="card-footer bg-light">
+                <div class="d-grid gap-2">
+                    {% if card.is_active() and not card.is_lost %}
+                    <form action="{{ url_for('card.report_lost', card_id=card.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline-warning w-100" onclick="return confirm('确认挂失此卡片吗？')">
+                            <i class="bi bi-exclamation-triangle me-1"></i>挂失卡片
+                        </button>
+                    </form>
+                    <form action="{{ url_for('card.toggle_status', card_id=card.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-pause-circle me-1"></i>冻结卡片
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if card.is_lost %}
+                    <form action="{{ url_for('card.cancel_lost', card_id=card.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline-success w-100">
+                            <i class="bi bi-check-circle me-1"></i>解除挂失
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('card.reissue', card_id=card.id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-arrow-repeat me-1"></i>补办卡片
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-fill me-2"></i>持卡人信息
+            </div>
+            <div class="card-body">
+                {% if card.user %}
+                <div class="d-flex align-items-center mb-3">
+                    <div class="user-avatar me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                        {{ card.user.name[:1] }}
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ card.user.name }}</h5>
+                        <small class="text-muted">@{{ card.user.username }}</small>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">学号/工号</span>
+                        <span>{{ card.user.student_id or '-' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">部门</span>
+                        <span>{{ card.user.department or '-' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">手机号</span>
+                        <span>{{ card.user.phone or '-' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">邮箱</span>
+                        <span>{{ card.user.email or '-' }}</span>
+                    </li>
+                </ul>
+                {% else %}
+                <div class="empty-state py-3">
+                    <i class="bi bi-person-x text-muted"></i>
+                    <p class="text-muted mb-0">未关联用户</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-door-open me-2"></i>门禁授权
+                {% if current_user.has_role('admin') %}
+                <a href="{{ url_for('access.authorize') }}" class="btn btn-sm btn-outline-success float-end">
+                    <i class="bi bi-plus me-1"></i>新增授权
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if access_authorizations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>门控名称</th>
+                                <th>位置</th>
+                                <th>授权开始</th>
+                                <th>授权结束</th>
+                                <th>状态</th>
+                                {% if current_user.has_role('admin') %}
+                                <th>操作</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for auth in access_authorizations %}
+                            <tr>
+                                <td>{{ auth.door.name if auth.door else '-' }}</td>
+                                <td>{{ auth.door.location if auth.door else '-' }}</td>
+                                <td>{{ auth.start_time.strftime('%Y-%m-%d %H:%M') if auth.start_time else '-' }}</td>
+                                <td>{{ auth.end_time.strftime('%Y-%m-%d %H:%M') if auth.end_time else '永久' }}</td>
+                                <td>
+                                    {% if auth.is_active %}
+                                    <span class="badge bg-success">有效</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">无效</span>
+                                    {% endif %}
+                                </td>
+                                {% if current_user.has_role('admin') %}
+                                <td>
+                                    {% if auth.is_active %}
+                                    <form action="{{ url_for('access.revoke_authorization', auth_id=auth.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确认撤销此授权吗？')">
+                                            撤销
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-door-closed"></i>
+                    <h5>暂无门禁授权</h5>
+                    <p class="text-muted">该卡片尚未获得任何门禁授权</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt me-2"></i>交易记录</span>
+                <a href="{{ url_for('transaction.list_transactions') }}" class="btn btn-sm btn-outline-success">
+                    查看全部 <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                {% if transactions.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>交易号</th>
+                                <th>类型</th>
+                                <th>金额</th>
+                                <th>余额</th>
+                                <th>时间</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for trans in transactions.items %}
+                            <tr>
+                                <td><small class="text-muted">{{ trans.transaction_id }}</small></td>
+                                <td>
+                                    {% if trans.type == 'recharge' %}
+                                        <span class="badge bg-success">充值</span>
+                                    {% elif trans.type == 'consume' %}
+                                        <span class="badge bg-primary">消费</span>
+                                    {% elif trans.type == 'refund' %}
+                                        <span class="badge bg-warning">退款</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ trans.type }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if trans.type == 'consume' %}
+                                        <span class="text-danger">-¥{{ "%.2f"|format(trans.amount) }}</span>
+                                    {% else %}
+                                        <span class="text-success">+¥{{ "%.2f"|format(trans.amount) }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>¥{{ "%.2f"|format(trans.balance_after) }}</td>
+                                <td><small class="text-muted">{{ trans.created_at.strftime('%m-%d %H:%M') }}</small></td>
+                                <td>
+                                    {% if trans.status == 'completed' %}
+                                        <span class="badge bg-success">完成</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ trans.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-receipt"></i>
+                    <h5>暂无交易记录</h5>
+                    <p class="text-muted">该卡片还没有交易记录</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

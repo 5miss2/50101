@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}交易详情 - 校园一卡通管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-receipt me-2"></i>交易详情</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('transaction.list_transactions') }}">交易记录</a></li>
+            <li class="breadcrumb-item active">交易详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header {% if transaction.type == 'recharge' %}bg-success{% elif transaction.type == 'consume' %}bg-primary{% else %}bg-secondary{% endif %} text-white">
+                <i class="bi bi-receipt me-2"></i>交易详情
+                <span class="badge {% if transaction.status == 'completed' %}bg-light text-dark{% else %}bg-warning{% endif %} ms-2">
+                    {% if transaction.status == 'completed' %}已完成{% elif transaction.status == 'refunded' %}已退款{% else %}{{ transaction.status }}{% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4 py-4">
+                    <h1 class="display-4 {% if transaction.type == 'consume' %}text-danger{% else %}text-success{% endif %}">
+                        {% if transaction.type == 'consume' %}-{% else %}+{% endif %}¥{{ "%.2f"|format(transaction.amount) }}
+                    </h1>
+                    <p class="text-muted mb-0">
+                        {% if transaction.type == 'recharge' %}充值{% elif transaction.type == 'consume' %}消费{% elif transaction.type == 'refund' %}退款{% else %}{{ transaction.type }}{% endif %}
+                    </p>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="text-muted small">交易号</label>
+                        <p class="fw-bold font-monospace">{{ transaction.transaction_id }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">关联卡片</label>
+                        <p class="mb-0">
+                            {% if transaction.card %}
+                            <a href="{{ url_for('card.detail', card_id=transaction.card.id) }}" class="text-decoration-none">
+                                {{ transaction.card.card_number }}
+                            </a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">持卡人</label>
+                        <p class="mb-0">{{ transaction.user.name if transaction.user else '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">商户</label>
+                        <p class="mb-0">{{ transaction.merchant.name if transaction.merchant else '-' }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">交易地点</label>
+                        <p class="mb-0">{{ transaction.location or '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">交易前余额</label>
+                        <p class="mb-0">¥{{ "%.2f"|format(transaction.balance_before) }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">交易后余额</label>
+                        <p class="mb-0 fw-bold">¥{{ "%.2f"|format(transaction.balance_after) }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">交易时间</label>
+                        <p class="mb-0">{{ transaction.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">操作员</label>
+                        <p class="mb-0">{{ transaction.operator_id if transaction.operator_id else '系统' }}</p>
+                    </div>
+                </div>
+                
+                {% if transaction.description %}
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="text-muted small">交易说明</label>
+                        <p class="mb-0">{{ transaction.description }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('transaction.list_transactions') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>返回列表
+                    </a>
+                    {% if current_user.has_role('admin') and transaction.type == 'consume' and transaction.status == 'completed' %}
+                    <form action="{{ url_for('transaction.refund', trans_id=transaction.id) }}" method="POST" onsubmit="return confirm('确认对该交易进行退款吗？')">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>退款
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
